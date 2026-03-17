@@ -1,36 +1,47 @@
-from flask import Flask, render_template, request
+from flask import Flask, request, render_template_string
 import pickle
-import numpy as np
+import os
 
 app = Flask(__name__)
 
-model = pickle.load(open("poverty_model.pkl", "rb"))
+# Load model safely
+model_path = os.path.join(os.path.dirname(__file__), "poverty_model.pkl")
+model = pickle.load(open(model_path, "rb"))
 
-@app.route("/")
+# Simple HTML (no external template needed)
+html_form = """
+<h2>Poverty Prediction</h2>
+<form action="/predict" method="post">
+    Population Change: <input type="text" name="POP_CHNG"><br><br>
+    Employment: <input type="text" name="N_EMPLD"><br><br>
+    Tax Rate: <input type="text" name="TAX_RATE"><br><br>
+    Phone Access: <input type="text" name="PT_PHONE"><br><br>
+    Rural %: <input type="text" name="PT_RURAL"><br><br>
+    Age: <input type="text" name="AGE"><br><br>
+    <input type="submit" value="Predict">
+</form>
+"""
+
+@app.route('/')
 def home():
-    return render_template("index.html")
+    return render_template_string(html_form)
 
-@app.route("/predict", methods=["POST"])
+@app.route('/predict', methods=['POST'])
 def predict():
+    try:
+        pop = float(request.form['POP_CHNG'])
+        emp = float(request.form['N_EMPLD'])
+        tax = float(request.form['TAX_RATE'])
+        phone = float(request.form['PT_PHONE'])
+        rural = float(request.form['PT_RURAL'])
+        age = float(request.form['AGE'])
 
-    values = [
-        float(request.form["POP_CHNG"]),
-        float(request.form["N_EMPLD"]),
-        float(request.form["TAX_RATE"]),
-        float(request.form["PT_PHONE"]),
-        float(request.form["PT_RURAL"]),
-        float(request.form["AGE"])
-    ]
+        prediction = model.predict([[pop, emp, tax, phone, rural, age]])
 
-    prediction = model.predict([values])[0]
+        return f"<h3>Predicted PT_POOR: {prediction[0]:.2f}</h3><br><a href='/'>Go Back</a>"
 
-    return render_template(
-        "index.html",
-        prediction_text=f"Predicted PT_POOR: {round(prediction,2)}"
-    )
-
-import os
+    except Exception as e:
+        return f"Error: {str(e)}"
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+    app.run(debug=True)
