@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Poverty Prediction</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f4f4;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            width: 350px;
+            margin: auto;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            background-color: green;
+            color: white;
+            padding: 10px;
+            border: none;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Poverty Prediction</h2>
+
+        <form action="/predict" method="post">
+
+            <input type="text" name="POP_CHNG" placeholder="Population Change">
+            <input type="text" name="N_EMPLD" placeholder="Employment">
+            <input type="text" name="TAX_RATE" placeholder="Tax Rate">
+            <input type="text" name="PT_PHONE" placeholder="Phone Access">
+            <input type="text" name="PT_RURAL" placeholder="Rural %">
+            <input type="text" name="AGE" placeholder="Age">
+
+            <button type="submit">Predict</button>
+
+        </form>
+
+        <h3>{{ prediction_text }}</h3>
+    </div>
+
+</body>
+</html>
