@@ -4,7 +4,7 @@ import numpy as np
 
 app = Flask(__name__)
 
-model = pickle.load(open("model/poverty_model.pkl", "rb"))
+model = pickle.load(open("poverty_model.pkl", "rb"))
 
 @app.route("/")
 def home():
